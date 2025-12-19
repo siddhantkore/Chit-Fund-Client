@@ -1,8 +1,15 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation, Navigate } from 'react-router-dom'
 import AppShell from '@/components/layout/AppShell'
+import { useAuth } from '@/hooks/useAuth'
 
 function ProtectedLayout() {
-  // Auth guard will be wired once auth state is implemented.
+  const { isAuthenticated, user } = useAuth()
+  const location = useLocation()
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace state={{ from: location }} />
+  }
+
   return (
     <AppShell
       header={
@@ -33,8 +40,7 @@ function ProtectedLayout() {
               aria-label="User menu"
               style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)' }}
             >
-              {/* Filled with real user info after auth implementation */}
-              Signed in user
+              {user?.username}
             </div>
           </div>
         </header>
