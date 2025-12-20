@@ -1,14 +1,8 @@
 import './App.css'
-import Footer from './components/Footer.tsx'
+import AppRoutes from '@/routes/AppRoutes'
 
 function App() {
-
-  return (
-    <>
-      <h2>Nival Cloud Solutions</h2>
-      <Footer></Footer>
-    </>
-  )
+  return <AppRoutes />
 }
 
 export default App

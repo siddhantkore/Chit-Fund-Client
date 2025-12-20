@@ -1,0 +1,35 @@
+:root {
+  /* Palette */
+  --color-bg: #0b1220;
+  --color-surface: #0f172a;
+  --color-surface-muted: #111a2e;
+  --color-border: #1f2937;
+  --color-accent: #60a5fa;
+  --color-accent-strong: #3b82f6;
+  --color-success: #34d399;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+  --color-text: #e2e8f0;
+  --color-text-muted: #cbd5e1;
+  --color-placeholder: #94a3b8;
+
+  /* Typography */
+  --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  --text-sm: 0.9rem;
+  --text-md: 1rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+
+  /* Layout */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-soft: 0 10px 40px rgba(0, 0, 0, 0.35);
+  --shadow-border: 0 1px 0 rgba(255, 255, 255, 0.03);
+  --gap-sm: 8px;
+  --gap-md: 16px;
+  --gap-lg: 24px;
+  --gap-xl: 32px;
+}
+
