@@ -9,6 +9,9 @@ import Home from '@/pages/Home/Home'
 import UserList from '@/pages/Users/UserList'
 import UserForm from '@/pages/Users/UserForm'
 import UserDetail from '@/pages/Users/UserDetail'
+import ChitGroupList from '@/pages/ChitGroups/ChitGroupList'
+import ChitGroupForm from '@/pages/ChitGroups/ChitGroupForm'
+import ChitGroupDetail from '@/pages/ChitGroups/ChitGroupDetail'
 
 function AppRoutes() {
   return (
@@ -53,6 +56,10 @@ function AppRoutes() {
             </AdminOnly>
           }
         />
+        <Route path="/app/chit-groups" element={<ChitGroupList />} />
+        <Route path="/app/chit-groups/new" element={<ChitGroupForm />} />
+        <Route path="/app/chit-groups/:id" element={<ChitGroupDetail />} />
+        <Route path="/app/chit-groups/:id/edit" element={<ChitGroupForm />} />
         <Route path="/app/*" element={<Outlet />} />
       </Route>
 
