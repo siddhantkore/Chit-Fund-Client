@@ -101,3 +101,28 @@
   border-color: transparent;
 }
 
+/* Navigation */
+.nav-link {
+  display: block;
+  padding: 10px 12px;
+  color: var(--color-text);
+  text-decoration: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  transition: background-color 0.15s ease;
+}
+
+.nav-link:hover {
+  background: var(--color-surface-hover);
+}
+
+.nav-link--active {
+  background: var(--color-accent);
+  color: white;
+  font-weight: 600;
+}
+
+.nav-link--active:hover {
+  background: var(--color-accent-strong);
+}
+

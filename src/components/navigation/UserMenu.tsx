@@ -1,0 +1,151 @@
+import { useState, useRef, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '@/hooks/useAuth'
+
+export function UserMenu() {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+  const [isOpen, setIsOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsOpen(false)
+      }
+    }
+
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside)
+      return () => document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [isOpen])
+
+  const handleLogout = () => {
+    logout()
+    navigate('/login', { replace: true })
+    setIsOpen(false)
+  }
+
+  if (!user) return null
+
+  return (
+    <div ref={menuRef} style={{ position: 'relative' }}>
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        aria-label="User menu"
+        aria-expanded={isOpen}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8,
+          padding: '6px 12px',
+          background: 'transparent',
+          border: '1px solid var(--color-border)',
+          borderRadius: 6,
+          color: 'var(--color-text)',
+          cursor: 'pointer',
+          fontSize: '0.9rem',
+        }}
+      >
+        <span
+          style={{
+            width: 28,
+            height: 28,
+            borderRadius: '50%',
+            background: 'linear-gradient(135deg, var(--color-accent), var(--color-accent-strong))',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'white',
+            fontWeight: 600,
+            fontSize: '0.85rem',
+          }}
+        >
+          {user.name.charAt(0).toUpperCase()}
+        </span>
+        <span>{user.name}</span>
+        <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>▼</span>
+      </button>
+
+      {isOpen && (
+        <div
+          className="surface"
+          style={{
+            position: 'absolute',
+            top: '100%',
+            right: 0,
+            marginTop: 8,
+            minWidth: 200,
+            borderRadius: 8,
+            border: '1px solid var(--color-border)',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+            padding: 8,
+            zIndex: 1000,
+          }}
+        >
+          <div style={{ padding: '8px 12px', borderBottom: '1px solid var(--color-border)', marginBottom: 4 }}>
+            <div style={{ fontWeight: 600 }}>{user.name}</div>
+            <div style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', marginTop: 2 }}>
+              {user.username} • {user.role}
+            </div>
+          </div>
+          <div style={{ padding: '4px 0' }}>
+            <button
+              type="button"
+              onClick={() => {
+                navigate('/app/profile')
+                setIsOpen(false)
+              }}
+              style={{
+                width: '100%',
+                textAlign: 'left',
+                padding: '8px 12px',
+                background: 'transparent',
+                border: 'none',
+                color: 'var(--color-text)',
+                cursor: 'pointer',
+                borderRadius: 4,
+                fontSize: '0.9rem',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'var(--color-surface-hover)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'transparent'
+              }}
+            >
+              Profile settings
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              style={{
+                width: '100%',
+                textAlign: 'left',
+                padding: '8px 12px',
+                background: 'transparent',
+                border: 'none',
+                color: 'var(--color-danger)',
+                cursor: 'pointer',
+                borderRadius: 4,
+                fontSize: '0.9rem',
+                marginTop: 4,
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'var(--color-surface-hover)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'transparent'
+              }}
+            >
+              Sign out
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+

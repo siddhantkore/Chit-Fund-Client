@@ -1,53 +1,70 @@
 import { Outlet, useLocation, Navigate } from 'react-router-dom'
-import AppShell from '@/components/layout/AppShell'
 import { useAuth } from '@/hooks/useAuth'
+import { AppNavigation } from '@/components/navigation/AppNavigation'
+import { UserMenu } from '@/components/navigation/UserMenu'
 
 function ProtectedLayout() {
   const { isAuthenticated, user } = useAuth()
   const location = useLocation()
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !user) {
     return <Navigate to="/login" replace state={{ from: location }} />
   }
 
   return (
-    <AppShell
-      header={
+    <div style={{ display: 'flex', minHeight: '100vh' }}>
+      <aside
+        className="surface"
+        style={{
+          width: 240,
+          minHeight: '100vh',
+          borderRight: '1px solid var(--color-border)',
+          padding: '16px 0',
+          position: 'sticky',
+          top: 0,
+          alignSelf: 'flex-start',
+        }}
+      >
+        <div style={{ padding: '0 16px 16px', borderBottom: '1px solid var(--color-border)', marginBottom: 16 }}>
+          <div style={{ fontWeight: 700, fontSize: '1.1rem', marginBottom: 4 }}>Chit Fund</div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>Management Console</div>
+        </div>
+        <div style={{ padding: '0 12px' }}>
+          <AppNavigation userRole={user.role} />
+        </div>
+      </aside>
+
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         <header
           className="surface"
           style={{
             position: 'sticky',
             top: 0,
             zIndex: 10,
-            marginBottom: 16,
+            borderBottom: '1px solid var(--color-border)',
             backdropFilter: 'blur(16px)',
           }}
         >
           <div
-            className="container"
             style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              padding: '10px 0',
+              padding: '12px 24px',
             }}
           >
             <div>
-              <strong>Chit Fund Console</strong>
-              <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>Authenticated area</div>
+              <strong>Dashboard</strong>
             </div>
-            <div
-              aria-label="User menu"
-              style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)' }}
-            >
-              {user?.username}
-            </div>
+            <UserMenu />
           </div>
         </header>
-      }
-    >
-      <Outlet />
-    </AppShell>
+
+        <main style={{ flex: 1, padding: '24px' }}>
+          <Outlet />
+        </main>
+      </div>
+    </div>
   )
 }
 
