@@ -152,9 +152,12 @@ function ChitGroupDetail() {
               <div style={{ fontWeight: 600 }}>{formatDate(group.createdAt)}</div>
             </div>
           </div>
-          <div style={{ marginTop: 16 }}>
+          <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
             <Button as="a" href={`/app/chit-groups/${group.id}/edit`} variant="secondary">
               Edit group
+            </Button>
+            <Button as="a" href={`/app/chit-groups/${group.id}/members`} variant="secondary">
+              Manage members
             </Button>
           </div>
         </Card>

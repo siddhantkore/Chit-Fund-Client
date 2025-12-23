@@ -12,6 +12,8 @@ import UserDetail from '@/pages/Users/UserDetail'
 import ChitGroupList from '@/pages/ChitGroups/ChitGroupList'
 import ChitGroupForm from '@/pages/ChitGroups/ChitGroupForm'
 import ChitGroupDetail from '@/pages/ChitGroups/ChitGroupDetail'
+import GroupMembers from '@/pages/ChitGroups/GroupMembers'
+import MyMemberships from '@/pages/Memberships/MyMemberships'
 
 function AppRoutes() {
   return (
@@ -60,6 +62,8 @@ function AppRoutes() {
         <Route path="/app/chit-groups/new" element={<ChitGroupForm />} />
         <Route path="/app/chit-groups/:id" element={<ChitGroupDetail />} />
         <Route path="/app/chit-groups/:id/edit" element={<ChitGroupForm />} />
+        <Route path="/app/chit-groups/:groupId/members" element={<GroupMembers />} />
+        <Route path="/app/memberships" element={<MyMemberships />} />
         <Route path="/app/*" element={<Outlet />} />
       </Route>
 

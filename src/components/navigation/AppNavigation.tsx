@@ -11,7 +11,7 @@ type NavItem = {
 const navItems: NavItem[] = [
   { to: '/app', label: 'Dashboard' },
   { to: '/app/chit-groups', label: 'Chit Groups', roles: ['ADMIN', 'ACCOUNTANT'] },
-  { to: '/app/memberships', label: 'My Groups' },
+  { to: '/app/memberships', label: 'My Memberships' },
   { to: '/app/auctions', label: 'Auctions', roles: ['ADMIN', 'ACCOUNTANT'] },
   { to: '/app/payments', label: 'Payments' },
   { to: '/app/loans', label: 'Loans' },
