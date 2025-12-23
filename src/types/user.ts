@@ -20,4 +20,15 @@ export type CreateUserDTO = {
   role: UserRole
 }
 
+export type UpdateUserDTO = {
+  name: string
+  phone: number
+  email: string
+}
+
+export type ChangePasswordDTO = {
+  currentPassword: string
+  newPassword: string
+}
+
 

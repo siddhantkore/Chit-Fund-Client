@@ -1,10 +1,14 @@
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import PublicLayout from '@/components/layout/PublicLayout'
 import ProtectedLayout from '@/components/layout/ProtectedLayout'
+import { AdminOnly } from '@/components/auth/AdminOnly'
 import LandingPage from '@/pages/LandingPage/LandingPage'
 import LogIn from '@/pages/Auth/LogIn'
 import SignUp from '@/pages/Auth/SignUp'
 import Home from '@/pages/Home/Home'
+import UserList from '@/pages/Users/UserList'
+import UserForm from '@/pages/Users/UserForm'
+import UserDetail from '@/pages/Users/UserDetail'
 
 function AppRoutes() {
   return (
@@ -17,7 +21,38 @@ function AppRoutes() {
 
       <Route element={<ProtectedLayout />}>
         <Route path="/app" element={<Home />} />
-        {/* Future nested authenticated routes go here */}
+        <Route
+          path="/app/users"
+          element={
+            <AdminOnly>
+              <UserList />
+            </AdminOnly>
+          }
+        />
+        <Route
+          path="/app/users/new"
+          element={
+            <AdminOnly>
+              <UserForm />
+            </AdminOnly>
+          }
+        />
+        <Route
+          path="/app/users/:id"
+          element={
+            <AdminOnly>
+              <UserDetail />
+            </AdminOnly>
+          }
+        />
+        <Route
+          path="/app/users/:id/edit"
+          element={
+            <AdminOnly>
+              <UserForm />
+            </AdminOnly>
+          }
+        />
         <Route path="/app/*" element={<Outlet />} />
       </Route>
 
