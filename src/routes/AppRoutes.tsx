@@ -23,6 +23,8 @@ import FundDetail from '@/pages/Funds/FundDetail'
 import LoanList from '@/pages/Loans/LoanList'
 import LoanDetail from '@/pages/Loans/LoanDetail'
 import GroupLoans from '@/pages/Loans/GroupLoans'
+import LedgerList from '@/pages/Ledger/LedgerList'
+import LedgerDetail from '@/pages/Ledger/LedgerDetail'
 
 function AppRoutes() {
   return (
@@ -110,6 +112,8 @@ function AppRoutes() {
         <Route path="/app/loans" element={<LoanList />} />
         <Route path="/app/loans/group" element={<GroupLoans />} />
         <Route path="/app/loans/:userId/:groupId" element={<LoanDetail />} />
+        <Route path="/app/ledger" element={<LedgerList />} />
+        <Route path="/app/ledger/:id" element={<LedgerDetail />} />
         <Route path="/app/*" element={<Outlet />} />
       </Route>
 
