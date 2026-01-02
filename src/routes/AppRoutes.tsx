@@ -28,6 +28,7 @@ import LedgerDetail from '@/pages/Ledger/LedgerDetail'
 import NotificationInbox from '@/pages/Notifications/NotificationInbox'
 import NotificationConfigList from '@/pages/Notifications/NotificationConfigList'
 import NotificationConfigForm from '@/pages/Notifications/NotificationConfigForm'
+import GroupChat from '@/pages/Chat/GroupChat'
 
 function AppRoutes() {
   return (
@@ -142,6 +143,7 @@ function AppRoutes() {
             </AdminOnly>
           }
         />
+        <Route path="/app/chat" element={<GroupChat />} />
         <Route path="/app/*" element={<Outlet />} />
       </Route>
 
