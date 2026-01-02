@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
+import LoadingSpinner from '@/components/ui/LoadingSpinner'
+import EmptyState from '@/components/ui/EmptyState'
+import ErrorState from '@/components/ui/ErrorState'
 import {
   getAllLedgerRecords,
   getLedgerByGroup,
@@ -37,24 +40,6 @@ function LedgerList() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filterType, selectedGroupId, selectedUserId])
 
-  async function loadGroups() {
-    try {
-      const data = await getAllChitGroups()
-      setGroups(data)
-    } catch {
-      // Silently fail
-    }
-  }
-
-  async function loadUsers() {
-    try {
-      const data = await getAllUsers()
-      setUsers(data)
-    } catch {
-      // Silently fail
-    }
-  }
-
   async function loadEntries() {
     setIsLoading(true)
     setError(null)
@@ -77,6 +62,24 @@ function LedgerList() {
       setError(apiError.message)
     } finally {
       setIsLoading(false)
+    }
+  }
+
+  async function loadGroups() {
+    try {
+      const data = await getAllChitGroups()
+      setGroups(data)
+    } catch {
+      // Silently fail
+    }
+  }
+
+  async function loadUsers() {
+    try {
+      const data = await getAllUsers()
+      setUsers(data)
+    } catch {
+      // Silently fail
     }
   }
 
@@ -239,24 +242,13 @@ function LedgerList() {
       </Card>
 
       {isLoading && (
-        <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--color-text-muted)' }}>
-          Loading ledger entries…
+        <div style={{ padding: '48px 0', textAlign: 'center' }}>
+          <LoadingSpinner size="lg" label="Loading ledger entries…" />
         </div>
       )}
 
-      {error && (
-        <div
-          role="alert"
-          style={{
-            padding: '16px',
-            background: 'var(--color-danger)',
-            color: 'white',
-            borderRadius: 8,
-            marginBottom: 24,
-          }}
-        >
-          {error}
-        </div>
+      {error && !isLoading && (
+        <ErrorState message={error} onRetry={loadEntries} />
       )}
 
       {!isLoading && !error && entries.length > 0 && (
@@ -337,9 +329,12 @@ function LedgerList() {
         </>
       )}
 
-      {!isLoading && !error && entries.length === 0 && (
+      {!isLoading && !error && (filterType === 'all' || (filterType === 'group' && selectedGroupId) || (filterType === 'user' && selectedUserId) || (filterType === 'user-group' && selectedGroupId && selectedUserId)) && entries.length === 0 && (
         <Card>
-          <p style={{ margin: 0, color: 'var(--color-text-muted)' }}>No ledger entries found.</p>
+          <EmptyState
+            title="No ledger entries found"
+            message="No ledger entries match your selected filters."
+          />
         </Card>
       )}
     </div>
