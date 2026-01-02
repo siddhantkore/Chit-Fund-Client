@@ -25,6 +25,9 @@ import LoanDetail from '@/pages/Loans/LoanDetail'
 import GroupLoans from '@/pages/Loans/GroupLoans'
 import LedgerList from '@/pages/Ledger/LedgerList'
 import LedgerDetail from '@/pages/Ledger/LedgerDetail'
+import NotificationInbox from '@/pages/Notifications/NotificationInbox'
+import NotificationConfigList from '@/pages/Notifications/NotificationConfigList'
+import NotificationConfigForm from '@/pages/Notifications/NotificationConfigForm'
 
 function AppRoutes() {
   return (
@@ -114,6 +117,31 @@ function AppRoutes() {
         <Route path="/app/loans/:userId/:groupId" element={<LoanDetail />} />
         <Route path="/app/ledger" element={<LedgerList />} />
         <Route path="/app/ledger/:id" element={<LedgerDetail />} />
+        <Route path="/app/notifications" element={<NotificationInbox />} />
+        <Route
+          path="/app/notifications/config"
+          element={
+            <AdminOnly>
+              <NotificationConfigList />
+            </AdminOnly>
+          }
+        />
+        <Route
+          path="/app/notifications/config/new"
+          element={
+            <AdminOnly>
+              <NotificationConfigForm />
+            </AdminOnly>
+          }
+        />
+        <Route
+          path="/app/notifications/config/:id/edit"
+          element={
+            <AdminOnly>
+              <NotificationConfigForm />
+            </AdminOnly>
+          }
+        />
         <Route path="/app/*" element={<Outlet />} />
       </Route>
 
