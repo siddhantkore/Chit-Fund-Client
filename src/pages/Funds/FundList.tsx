@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
+import LoadingSpinner from '@/components/ui/LoadingSpinner'
+import EmptyState from '@/components/ui/EmptyState'
+import ErrorState from '@/components/ui/ErrorState'
 import { getAllFunds } from '@/services/fundService'
 import type { FundsDTO } from '@/types/fund'
 import type { ApiError } from '@/lib/apiError'
@@ -10,10 +13,6 @@ function FundList() {
   const [funds, setFunds] = useState<FundsDTO[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    loadFunds()
-  }, [])
 
   async function loadFunds() {
     setIsLoading(true)
@@ -29,6 +28,10 @@ function FundList() {
     }
   }
 
+  useEffect(() => {
+    loadFunds()
+  }, [])
+
   return (
     <div>
       <div style={{ marginBottom: 24 }}>
@@ -39,29 +42,21 @@ function FundList() {
       </div>
 
       {isLoading && (
-        <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--color-text-muted)' }}>
-          Loading funds…
+        <div style={{ padding: '48px 0', textAlign: 'center' }}>
+          <LoadingSpinner size="lg" label="Loading funds…" />
         </div>
       )}
 
-      {error && (
-        <div
-          role="alert"
-          style={{
-            padding: '16px',
-            background: 'var(--color-danger)',
-            color: 'white',
-            borderRadius: 8,
-            marginBottom: 24,
-          }}
-        >
-          {error}
-        </div>
+      {error && !isLoading && (
+        <ErrorState message={error} onRetry={loadFunds} />
       )}
 
       {!isLoading && !error && funds.length === 0 && (
         <Card>
-          <p style={{ margin: 0, color: 'var(--color-text-muted)' }}>No funds found.</p>
+          <EmptyState
+            title="No funds found"
+            message="No funds have been created yet. Funds are automatically created when chit groups are created."
+          />
         </Card>
       )}
 
