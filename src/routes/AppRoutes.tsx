@@ -20,6 +20,9 @@ import PaymentList from '@/pages/Payments/PaymentList'
 import PaymentForm from '@/pages/Payments/PaymentForm'
 import FundList from '@/pages/Funds/FundList'
 import FundDetail from '@/pages/Funds/FundDetail'
+import LoanList from '@/pages/Loans/LoanList'
+import LoanDetail from '@/pages/Loans/LoanDetail'
+import GroupLoans from '@/pages/Loans/GroupLoans'
 
 function AppRoutes() {
   return (
@@ -104,6 +107,9 @@ function AppRoutes() {
             </AdminOnly>
           }
         />
+        <Route path="/app/loans" element={<LoanList />} />
+        <Route path="/app/loans/group" element={<GroupLoans />} />
+        <Route path="/app/loans/:userId/:groupId" element={<LoanDetail />} />
         <Route path="/app/*" element={<Outlet />} />
       </Route>
 
