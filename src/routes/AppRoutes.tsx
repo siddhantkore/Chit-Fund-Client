@@ -18,6 +18,8 @@ import AuctionList from '@/pages/Auctions/AuctionList'
 import AuctionForm from '@/pages/Auctions/AuctionForm'
 import PaymentList from '@/pages/Payments/PaymentList'
 import PaymentForm from '@/pages/Payments/PaymentForm'
+import FundList from '@/pages/Funds/FundList'
+import FundDetail from '@/pages/Funds/FundDetail'
 
 function AppRoutes() {
   return (
@@ -86,6 +88,22 @@ function AppRoutes() {
         />
         <Route path="/app/payments" element={<PaymentList />} />
         <Route path="/app/payments/new" element={<PaymentForm />} />
+        <Route
+          path="/app/funds"
+          element={
+            <AdminOnly>
+              <FundList />
+            </AdminOnly>
+          }
+        />
+        <Route
+          path="/app/funds/:id"
+          element={
+            <AdminOnly>
+              <FundDetail />
+            </AdminOnly>
+          }
+        />
         <Route path="/app/*" element={<Outlet />} />
       </Route>
 
