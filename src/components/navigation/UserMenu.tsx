@@ -50,6 +50,8 @@ export function UserMenu() {
 
   if (!user) return null
 
+  const displayName = user.name || user.username || ''
+
   return (
     <div ref={menuRef} style={{ position: 'relative' }}>
       <button
@@ -84,9 +86,9 @@ export function UserMenu() {
             fontSize: '0.85rem',
           }}
         >
-          {user.name.charAt(0).toUpperCase()}
+          {displayName ? displayName.charAt(0).toUpperCase() : '?'}
         </span>
-        <span>{user.name}</span>
+        <span>{displayName}</span>
         <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>▼</span>
       </button>
 
@@ -107,7 +109,7 @@ export function UserMenu() {
           }}
         >
           <div style={{ padding: '8px 12px', borderBottom: '1px solid var(--color-border)', marginBottom: 4 }}>
-            <div style={{ fontWeight: 600 }}>{user.name}</div>
+            <div style={{ fontWeight: 600 }}>{displayName}</div>
             <div style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', marginTop: 2 }}>
               {user.username} • {user.role}
             </div>

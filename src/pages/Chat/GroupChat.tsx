@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, FormEvent } from 'react'
+import { useEffect, useState, useRef, type FormEvent } from 'react'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
@@ -45,7 +45,13 @@ function GroupChat() {
   async function loadGroups() {
     try {
       const data = await getAllChitGroups()
-      setGroups(data)
+      if(Array.isArray(data)) {
+        setGroups(data)
+      } else if (data && Array.isArray((data as any).groups)) {
+        setGroups((data as any).groups)
+      } else {
+        setGroups([])
+      }
     } catch {
       // Silently fail
     }

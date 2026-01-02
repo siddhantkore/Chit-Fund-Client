@@ -8,6 +8,7 @@ import { useAuth } from '@/hooks/useAuth'
 import type { MembershipDTO } from '@/types/membership'
 import type { ApiError } from '@/lib/apiError'
 import { formatDate } from '@/utils/format'
+import Button from '@/components/ui/Button'
 
 function MyMemberships() {
   const { user } = useAuth()
@@ -28,7 +29,14 @@ function MyMemberships() {
     setError(null)
     try {
       const data = await getUserMemberships(user.id)
-      setMemberships(data)
+      // Ensure we have an array response; some backends may return an object
+      if (Array.isArray(data)) {
+        setMemberships(data)
+      } else if (data && Array.isArray((data as any).memberships)) {
+        setMemberships((data as any).memberships)
+      } else {
+        setMemberships([])
+      }
     } catch (e) {
       const apiError = e as ApiError
       setError(apiError.message)

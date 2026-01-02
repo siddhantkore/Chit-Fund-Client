@@ -27,7 +27,13 @@ function NotificationInbox() {
     setError(null)
     try {
       const data = await getNotificationsByUser(user.id)
-      setNotifications(data)
+      if(Array.isArray(data)) {
+        setNotifications(data)
+      } else if (data && Array.isArray((data as any).notifications)) {
+        setNotifications((data as any).notifications)
+      } else {
+        setNotifications([])
+      }
     } catch (e) {
       const apiError = e as ApiError
       setError(apiError.message)
