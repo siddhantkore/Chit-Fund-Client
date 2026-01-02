@@ -10,4 +10,14 @@ export default defineConfig({
       '@': path.resolve(__dirname, 'src'),
     },
   },
+  // Development proxy - uncomment if you want to use relative paths in development
+  // and serve frontend/backend on different ports
+  // server: {
+  //   proxy: {
+  //     '/api': {
+  //       target: 'http://localhost:8080',
+  //       changeOrigin: true,
+  //     },
+  //   },
+  // },
 })
