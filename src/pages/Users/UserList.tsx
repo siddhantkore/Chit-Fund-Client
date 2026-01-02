@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
+import LoadingSpinner from '@/components/ui/LoadingSpinner'
+import EmptyState from '@/components/ui/EmptyState'
+import ErrorState from '@/components/ui/ErrorState'
 import { getAllUsers, deleteUser } from '@/services/userService'
+import { useToast } from '@/components/ui/ToastContainer'
 import type { UserDTO } from '@/types/user'
 import type { ApiError } from '@/lib/apiError'
 import { formatDate } from '@/utils/format'
 
 function UserList() {
+  const { showToast } = useToast()
   const [users, setUsers] = useState<UserDTO[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -38,10 +43,11 @@ function UserList() {
     setDeletingId(userId)
     try {
       await deleteUser(userId)
+      showToast('User deleted successfully', 'success')
       await loadUsers()
     } catch (e) {
       const apiError = e as ApiError
-      alert(`Failed to delete user: ${apiError.message}`)
+      showToast(`Failed to delete user: ${apiError.message}`, 'error')
     } finally {
       setDeletingId(null)
     }
@@ -60,27 +66,27 @@ function UserList() {
       </div>
 
       {isLoading && (
-        <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--color-text-muted)' }}>Loading users…</div>
+        <div style={{ padding: '48px 0', textAlign: 'center' }}>
+          <LoadingSpinner size="lg" label="Loading users…" />
+        </div>
       )}
 
-      {error && (
-        <div
-          role="alert"
-          style={{
-            padding: '16px',
-            background: 'var(--color-danger)',
-            color: 'white',
-            borderRadius: 8,
-            marginBottom: 24,
-          }}
-        >
-          {error}
-        </div>
+      {error && !isLoading && (
+        <ErrorState message={error} onRetry={loadUsers} />
       )}
 
       {!isLoading && !error && users.length === 0 && (
         <Card>
-          <p style={{ margin: 0, color: 'var(--color-text-muted)' }}>No users found.</p>
+          <EmptyState
+            title="No users found"
+            message="There are no users in the system yet. Create the first user to get started."
+            action={{
+              label: 'Add user',
+              onClick: () => {
+                window.location.href = '/app/users/new'
+              },
+            }}
+          />
         </Card>
       )}
 

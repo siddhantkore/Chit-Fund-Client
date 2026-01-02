@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import Card from '@/components/ui/Card'
+import LoadingSpinner from '@/components/ui/LoadingSpinner'
+import EmptyState from '@/components/ui/EmptyState'
+import ErrorState from '@/components/ui/ErrorState'
 import { useAuth } from '@/hooks/useAuth'
 import { getMemberGroupSummaries } from '@/services/reportingService'
 import type { MemberGroupFinancialSummaryDTO } from '@/types/reporting'
@@ -12,24 +15,24 @@ function Home() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
+  async function loadSummaries() {
     if (!user) return
-
-    async function loadSummaries() {
-      setIsLoading(true)
-      setError(null)
-      try {
-        const data = await getMemberGroupSummaries(user.id)
-        setSummaries(data)
-      } catch (e) {
-        const apiError = e as ApiError
-        setError(apiError.message)
-      } finally {
-        setIsLoading(false)
-      }
+    setIsLoading(true)
+    setError(null)
+    try {
+      const data = await getMemberGroupSummaries(user.id)
+      setSummaries(data)
+    } catch (e) {
+      const apiError = e as ApiError
+      setError(apiError.message)
+    } finally {
+      setIsLoading(false)
     }
+  }
 
+  useEffect(() => {
     loadSummaries()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user])
 
   return (
@@ -43,31 +46,21 @@ function Home() {
       </div>
 
       {isLoading && (
-        <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--color-text-muted)' }}>
-          Loading summaries…
+        <div style={{ padding: '48px 0', textAlign: 'center' }}>
+          <LoadingSpinner size="lg" label="Loading summaries…" />
         </div>
       )}
 
-      {error && (
-        <div
-          role="alert"
-          style={{
-            padding: '16px',
-            background: 'var(--color-danger)',
-            color: 'white',
-            borderRadius: 8,
-            marginBottom: 24,
-          }}
-        >
-          {error}
-        </div>
+      {error && !isLoading && (
+        <ErrorState message={error} onRetry={loadSummaries} />
       )}
 
       {!isLoading && !error && summaries.length === 0 && (
         <Card>
-          <p style={{ margin: 0, color: 'var(--color-text-muted)' }}>
-            You are not a member of any chit groups yet. Join a group to see financial summaries here.
-          </p>
+          <EmptyState
+            title="No groups yet"
+            message="You are not a member of any chit groups yet. Join a group to see financial summaries here."
+          />
         </Card>
       )}
 

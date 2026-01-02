@@ -2,12 +2,16 @@ import { useEffect, useState } from 'react'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
+import LoadingSpinner from '@/components/ui/LoadingSpinner'
+import EmptyState from '@/components/ui/EmptyState'
+import ErrorState from '@/components/ui/ErrorState'
 import {
   getAllChitGroups,
   searchChitGroupsByName,
   getChitGroupsByStatus,
   deleteChitGroup,
 } from '@/services/chitGroupService'
+import { useToast } from '@/components/ui/ToastContainer'
 import type { ChitGroupDTO, ChitGroupStatus } from '@/types/chitGroup'
 import type { ApiError } from '@/lib/apiError'
 import { formatCurrency, formatDate } from '@/utils/format'
@@ -15,6 +19,7 @@ import { formatCurrency, formatDate } from '@/utils/format'
 const statusOptions: ChitGroupStatus[] = ['ACTIVE', 'PENDING', 'COMPLETED', 'INACTIVE']
 
 function ChitGroupList() {
+  const { showToast } = useToast()
   const [groups, setGroups] = useState<ChitGroupDTO[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -73,10 +78,11 @@ function ChitGroupList() {
     setDeletingId(groupId)
     try {
       await deleteChitGroup(groupId)
+      showToast('Chit group deleted successfully', 'success')
       await loadGroups()
     } catch (e) {
       const apiError = e as ApiError
-      alert(`Failed to delete chit group: ${apiError.message}`)
+      showToast(`Failed to delete chit group: ${apiError.message}`, 'error')
     } finally {
       setDeletingId(null)
     }
@@ -145,29 +151,31 @@ function ChitGroupList() {
       </Card>
 
       {isLoading && (
-        <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--color-text-muted)' }}>
-          Loading chit groups…
+        <div style={{ padding: '48px 0', textAlign: 'center' }}>
+          <LoadingSpinner size="lg" label="Loading chit groups…" />
         </div>
       )}
 
-      {error && (
-        <div
-          role="alert"
-          style={{
-            padding: '16px',
-            background: 'var(--color-danger)',
-            color: 'white',
-            borderRadius: 8,
-            marginBottom: 24,
-          }}
-        >
-          {error}
-        </div>
+      {error && !isLoading && (
+        <ErrorState message={error} onRetry={loadGroups} />
       )}
 
       {!isLoading && !error && filteredGroups.length === 0 && (
         <Card>
-          <p style={{ margin: 0, color: 'var(--color-text-muted)' }}>No chit groups found.</p>
+          <EmptyState
+            title="No chit groups found"
+            message={searchQuery || statusFilter ? "No chit groups match your filters." : "No chit groups have been created yet."}
+            action={
+              !searchQuery && !statusFilter
+                ? {
+                    label: 'Create group',
+                    onClick: () => {
+                      window.location.href = '/app/chit-groups/new'
+                    },
+                  }
+                : undefined
+            }
+          />
         </Card>
       )}
 

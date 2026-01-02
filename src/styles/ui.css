@@ -126,3 +126,44 @@
   background: var(--color-accent-strong);
 }
 
+/* Toast */
+.toast {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.toast--success {
+  background: var(--color-success);
+  color: #0b1220;
+}
+
+.toast--error {
+  background: var(--color-danger);
+  color: white;
+}
+
+.toast--info {
+  background: var(--color-accent);
+  color: #0b1220;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
