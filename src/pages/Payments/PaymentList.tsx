@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
+import LoadingSpinner from '@/components/ui/LoadingSpinner'
+import EmptyState from '@/components/ui/EmptyState'
+import ErrorState from '@/components/ui/ErrorState'
 import { getPaymentsByGroup, getPaymentsByUserAndGroup } from '@/services/paymentService'
+import { useToast } from '@/components/ui/ToastContainer'
 import { getAllChitGroups } from '@/services/chitGroupService'
 import { getAllUsers } from '@/services/userService'
 import type { PaymentDTO } from '@/types/payment'
@@ -13,6 +17,7 @@ import { formatCurrency, formatDate } from '@/utils/format'
 const paymentStatuses = ['COMPLETED', 'PENDING', 'FAILED']
 
 function PaymentList() {
+  const { showToast } = useToast()
   const [payments, setPayments] = useState<PaymentDTO[]>([])
   const [groups, setGroups] = useState<ChitGroupDTO[]>([])
   const [users, setUsers] = useState<UserDTO[]>([])
@@ -75,10 +80,11 @@ function PaymentList() {
     try {
       const { updatePaymentStatus } = await import('@/services/paymentService')
       await updatePaymentStatus(paymentId, newStatus)
+      showToast('Payment status updated successfully', 'success')
       await loadPayments()
     } catch (e) {
       const apiError = e as ApiError
-      alert(`Failed to update payment status: ${apiError.message}`)
+      showToast(`Failed to update payment status: ${apiError.message}`, 'error')
     }
   }
 
@@ -181,35 +187,27 @@ function PaymentList() {
       </Card>
 
       {isLoading && (
-        <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--color-text-muted)' }}>
-          Loading payments…
+        <div style={{ padding: '48px 0', textAlign: 'center' }}>
+          <LoadingSpinner size="lg" label="Loading payments…" />
         </div>
       )}
 
-      {error && (
-        <div
-          role="alert"
-          style={{
-            padding: '16px',
-            background: 'var(--color-danger)',
-            color: 'white',
-            borderRadius: 8,
-            marginBottom: 24,
-          }}
-        >
-          {error}
-        </div>
+      {error && !isLoading && (
+        <ErrorState message={error} onRetry={loadPayments} />
       )}
 
       {!isLoading && !error && (!selectedGroupId || (filterType === 'user-group' && !selectedUserId)) && (
         <Card>
-          <p style={{ margin: 0, color: 'var(--color-text-muted)' }}>Please select filters to view payments.</p>
+          <EmptyState message="Please select filters above to view payments." />
         </Card>
       )}
 
       {!isLoading && !error && payments.length === 0 && selectedGroupId && (filterType === 'group' || selectedUserId) && (
         <Card>
-          <p style={{ margin: 0, color: 'var(--color-text-muted)' }}>No payments found.</p>
+          <EmptyState
+            title="No payments found"
+            message="No payment records match your selected filters."
+          />
         </Card>
       )}
 

@@ -25,3 +25,9 @@ dist-ssr
 
 # Files & Other
 CHANGELOG.md
+
+.env
+.env.test
+.env.production
+.env.local
+.env.*.local

@@ -18,6 +18,17 @@ import AuctionList from '@/pages/Auctions/AuctionList'
 import AuctionForm from '@/pages/Auctions/AuctionForm'
 import PaymentList from '@/pages/Payments/PaymentList'
 import PaymentForm from '@/pages/Payments/PaymentForm'
+import FundList from '@/pages/Funds/FundList'
+import FundDetail from '@/pages/Funds/FundDetail'
+import LoanList from '@/pages/Loans/LoanList'
+import LoanDetail from '@/pages/Loans/LoanDetail'
+import GroupLoans from '@/pages/Loans/GroupLoans'
+import LedgerList from '@/pages/Ledger/LedgerList'
+import LedgerDetail from '@/pages/Ledger/LedgerDetail'
+import NotificationInbox from '@/pages/Notifications/NotificationInbox'
+import NotificationConfigList from '@/pages/Notifications/NotificationConfigList'
+import NotificationConfigForm from '@/pages/Notifications/NotificationConfigForm'
+import GroupChat from '@/pages/Chat/GroupChat'
 
 function AppRoutes() {
   return (
@@ -86,6 +97,53 @@ function AppRoutes() {
         />
         <Route path="/app/payments" element={<PaymentList />} />
         <Route path="/app/payments/new" element={<PaymentForm />} />
+        <Route
+          path="/app/funds"
+          element={
+            <AdminOnly>
+              <FundList />
+            </AdminOnly>
+          }
+        />
+        <Route
+          path="/app/funds/:id"
+          element={
+            <AdminOnly>
+              <FundDetail />
+            </AdminOnly>
+          }
+        />
+        <Route path="/app/loans" element={<LoanList />} />
+        <Route path="/app/loans/group" element={<GroupLoans />} />
+        <Route path="/app/loans/:userId/:groupId" element={<LoanDetail />} />
+        <Route path="/app/ledger" element={<LedgerList />} />
+        <Route path="/app/ledger/:id" element={<LedgerDetail />} />
+        <Route path="/app/notifications" element={<NotificationInbox />} />
+        <Route
+          path="/app/notifications/config"
+          element={
+            <AdminOnly>
+              <NotificationConfigList />
+            </AdminOnly>
+          }
+        />
+        <Route
+          path="/app/notifications/config/new"
+          element={
+            <AdminOnly>
+              <NotificationConfigForm />
+            </AdminOnly>
+          }
+        />
+        <Route
+          path="/app/notifications/config/:id/edit"
+          element={
+            <AdminOnly>
+              <NotificationConfigForm />
+            </AdminOnly>
+          }
+        />
+        <Route path="/app/chat" element={<GroupChat />} />
         <Route path="/app/*" element={<Outlet />} />
       </Route>
 

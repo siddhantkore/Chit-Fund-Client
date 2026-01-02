@@ -25,14 +25,15 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         id={controlId}
         className={clsx('field__input', className)}
         aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${controlId}-error` : hint ? `${controlId}-hint` : undefined}
         {...props}
       />
       {error ? (
-        <span role="alert" style={{ color: 'var(--color-danger)', fontSize: '0.9rem' }}>
+        <span id={`${controlId}-error`} role="alert" style={{ color: 'var(--color-danger)', fontSize: '0.9rem' }}>
           {error}
         </span>
       ) : hint ? (
-        <span style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>
+        <span id={`${controlId}-hint`} style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>
           {hint}
         </span>
       ) : null}

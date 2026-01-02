@@ -1,12 +1,33 @@
 import { useState, useRef, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
+import { getUnreadCount } from '@/services/notificationService'
 
 export function UserMenu() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [isOpen, setIsOpen] = useState(false)
+  const [unreadCount, setUnreadCount] = useState(0)
   const menuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (user) {
+      loadUnreadCount()
+      const interval = setInterval(loadUnreadCount, 30000) // Poll every 30 seconds
+      return () => clearInterval(interval)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user])
+
+  async function loadUnreadCount() {
+    if (!user) return
+    try {
+      const count = await getUnreadCount(user.id)
+      setUnreadCount(count)
+    } catch {
+      // Silently fail
+    }
+  }
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -92,6 +113,47 @@ export function UserMenu() {
             </div>
           </div>
           <div style={{ padding: '4px 0' }}>
+            <Link
+              to="/app/notifications"
+              onClick={() => setIsOpen(false)}
+              style={{
+                display: 'block',
+                width: '100%',
+                textAlign: 'left',
+                padding: '8px 12px',
+                background: 'transparent',
+                border: 'none',
+                color: 'var(--color-text)',
+                cursor: 'pointer',
+                borderRadius: 4,
+                fontSize: '0.9rem',
+                textDecoration: 'none',
+                position: 'relative',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'var(--color-surface-hover)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'transparent'
+              }}
+            >
+              Notifications
+              {unreadCount > 0 && (
+                <span
+                  style={{
+                    marginLeft: 8,
+                    padding: '2px 6px',
+                    borderRadius: 10,
+                    background: 'var(--color-danger)',
+                    color: 'white',
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                  }}
+                >
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              )}
+            </Link>
             <button
               type="button"
               onClick={() => {

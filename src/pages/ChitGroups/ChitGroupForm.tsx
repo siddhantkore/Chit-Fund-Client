@@ -3,13 +3,16 @@ import { useNavigate, useParams } from 'react-router-dom'
 import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
+import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import { getChitGroupById, createChitGroup, updateChitGroup } from '@/services/chitGroupService'
+import { useToast } from '@/components/ui/ToastContainer'
 import type { ChitGroupDTO, CreateChitGroupDTO } from '@/types/chitGroup'
 import type { ApiError } from '@/lib/apiError'
 
 function ChitGroupForm() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const { showToast } = useToast()
   const isEdit = Boolean(id)
 
   const [isLoading, setIsLoading] = useState(isEdit)
@@ -71,13 +74,16 @@ function ChitGroupForm() {
     try {
       if (isEdit && group) {
         await updateChitGroup(group.id, payload)
+        showToast('Chit group updated successfully', 'success')
       } else {
         await createChitGroup(payload)
+        showToast('Chit group created successfully', 'success')
       }
       navigate('/app/chit-groups', { replace: true })
     } catch (e) {
       const apiError = e as ApiError
       setError(apiError.message)
+      showToast(apiError.message, 'error')
     } finally {
       setIsLoading(false)
     }
@@ -85,7 +91,9 @@ function ChitGroupForm() {
 
   if (isLoading && !group) {
     return (
-      <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--color-text-muted)' }}>Loading group…</div>
+      <div style={{ padding: '48px 0', textAlign: 'center' }}>
+        <LoadingSpinner size="lg" label="Loading group…" />
+      </div>
     )
   }
 

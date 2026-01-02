@@ -3,15 +3,19 @@ import { useNavigate, useParams } from 'react-router-dom'
 import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
+import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import { getUserById, createUser, updateUser } from '@/services/userService'
+import { useToast } from '@/components/ui/ToastContainer'
 import type { UserDTO, CreateUserDTO, UpdateUserDTO, UserRole } from '@/types/user'
 import type { ApiError } from '@/lib/apiError'
+import { getValidationError } from '@/utils/validation'
 
 const allowedRoles: UserRole[] = ['ADMIN', 'MEMBER', 'ACCOUNTANT']
 
 function UserForm() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const { showToast } = useToast()
   const isEdit = Boolean(id)
 
   const [isLoading, setIsLoading] = useState(isEdit)
@@ -45,56 +49,123 @@ function UserForm() {
     const formData = new FormData(event.currentTarget)
 
     if (isEdit && user) {
-      const payload: UpdateUserDTO = {
-        name: String(formData.get('name') ?? '').trim(),
-        phone: Number(formData.get('phone')),
-        email: String(formData.get('email') ?? '').trim(),
+      const name = String(formData.get('name') ?? '').trim()
+      const email = String(formData.get('email') ?? '').trim()
+      const phoneRaw = String(formData.get('phone') ?? '').trim()
+
+      // Validation
+      const nameError = getValidationError('Name', name)
+      if (nameError) {
+        setError(nameError)
+        return
       }
 
-      if (!payload.name || !payload.email || !Number.isFinite(payload.phone)) {
-        setError('All fields are required and phone must be a valid number.')
+      const emailError = getValidationError('Email', email)
+      if (emailError) {
+        setError(emailError)
         return
+      }
+
+      const phone = Number(phoneRaw)
+      if (!Number.isFinite(phone) || phone <= 0) {
+        setError('Phone must be a valid positive number.')
+        return
+      }
+
+      const phoneError = getValidationError('Phone', phone)
+      if (phoneError) {
+        setError(phoneError)
+        return
+      }
+
+      const payload: UpdateUserDTO = {
+        name,
+        email,
+        phone,
       }
 
       setIsLoading(true)
       setError(null)
       try {
         await updateUser(user.id, payload)
+        showToast('User updated successfully', 'success')
         navigate('/app/users', { replace: true })
       } catch (e) {
         const apiError = e as ApiError
         setError(apiError.message)
+        showToast(apiError.message, 'error')
       } finally {
         setIsLoading(false)
       }
     } else {
-      const payload: CreateUserDTO = {
-        name: String(formData.get('name') ?? '').trim(),
-        username: String(formData.get('username') ?? '').trim(),
-        email: String(formData.get('email') ?? '').trim(),
-        phone: Number(formData.get('phone')),
-        password: String(formData.get('password') ?? ''),
-        role: String(formData.get('role') ?? '').trim().toUpperCase() as UserRole,
+      const name = String(formData.get('name') ?? '').trim()
+      const username = String(formData.get('username') ?? '').trim()
+      const email = String(formData.get('email') ?? '').trim()
+      const phoneRaw = String(formData.get('phone') ?? '').trim()
+      const password = String(formData.get('password') ?? '')
+      const roleRaw = String(formData.get('role') ?? '').trim().toUpperCase()
+
+      // Validation
+      const nameError = getValidationError('Name', name)
+      if (nameError) {
+        setError(nameError)
+        return
       }
 
-      if (!allowedRoles.includes(payload.role)) {
+      const usernameError = getValidationError('Username', username)
+      if (usernameError) {
+        setError(usernameError)
+        return
+      }
+
+      const emailError = getValidationError('Email', email)
+      if (emailError) {
+        setError(emailError)
+        return
+      }
+
+      const phone = Number(phoneRaw)
+      if (!Number.isFinite(phone) || phone <= 0) {
+        setError('Phone must be a valid positive number.')
+        return
+      }
+
+      const phoneError = getValidationError('Phone', phone)
+      if (phoneError) {
+        setError(phoneError)
+        return
+      }
+
+      const passwordError = getValidationError('Password', password)
+      if (passwordError) {
+        setError(passwordError)
+        return
+      }
+
+      if (!allowedRoles.includes(roleRaw as UserRole)) {
         setError('Role must be ADMIN, MEMBER, or ACCOUNTANT.')
         return
       }
 
-      if (!payload.name || !payload.username || !payload.email || !payload.password || !Number.isFinite(payload.phone)) {
-        setError('All fields are required and phone must be a valid number.')
-        return
+      const payload: CreateUserDTO = {
+        name,
+        username,
+        email,
+        phone,
+        password,
+        role: roleRaw as UserRole,
       }
 
       setIsLoading(true)
       setError(null)
       try {
         await createUser(payload)
+        showToast('User created successfully', 'success')
         navigate('/app/users', { replace: true })
       } catch (e) {
         const apiError = e as ApiError
         setError(apiError.message)
+        showToast(apiError.message, 'error')
       } finally {
         setIsLoading(false)
       }
@@ -103,7 +174,9 @@ function UserForm() {
 
   if (isLoading && !user) {
     return (
-      <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--color-text-muted)' }}>Loading user…</div>
+      <div style={{ padding: '48px 0', textAlign: 'center' }}>
+        <LoadingSpinner size="lg" label="Loading user…" />
+      </div>
     )
   }
 

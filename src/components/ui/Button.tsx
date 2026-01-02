@@ -40,7 +40,11 @@ export function Button({
 
   const buttonProps = { ...(props as ButtonHTMLAttributes<HTMLButtonElement>) }
   return (
-    <button className={baseClass} {...buttonProps}>
+    <button
+      className={baseClass}
+      aria-label={typeof children === 'string' ? children : undefined}
+      {...buttonProps}
+    >
       {iconLeft}
       <span>{children}</span>
       {iconRight}

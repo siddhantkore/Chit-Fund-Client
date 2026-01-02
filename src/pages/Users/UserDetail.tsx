@@ -3,7 +3,10 @@ import { useParams, useNavigate } from 'react-router-dom'
 import Card from '@/components/ui/Card'
 import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
+import LoadingSpinner from '@/components/ui/LoadingSpinner'
+import ErrorState from '@/components/ui/ErrorState'
 import { getUserById, changePassword } from '@/services/userService'
+import { useToast } from '@/components/ui/ToastContainer'
 import type { UserDTO } from '@/types/user'
 import type { ApiError } from '@/lib/apiError'
 import { formatDate } from '@/utils/format'
@@ -11,18 +14,12 @@ import { formatDate } from '@/utils/format'
 function UserDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const { showToast } = useToast()
   const [user, setUser] = useState<UserDTO | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [passwordError, setPasswordError] = useState<string | null>(null)
   const [isChangingPassword, setIsChangingPassword] = useState(false)
-
-  useEffect(() => {
-    if (id) {
-      loadUser()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id])
 
   async function loadUser() {
     if (!id) return
@@ -38,6 +35,13 @@ function UserDetail() {
       setIsLoading(false)
     }
   }
+
+  useEffect(() => {
+    if (id) {
+      loadUser()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id])
 
   async function handlePasswordChange(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -62,11 +66,12 @@ function UserDetail() {
     setPasswordError(null)
     try {
       await changePassword(user.id, { currentPassword, newPassword })
-      alert('Password changed successfully.')
+      showToast('Password changed successfully', 'success')
       event.currentTarget.reset()
     } catch (e) {
       const apiError = e as ApiError
       setPasswordError(apiError.message)
+      showToast(apiError.message, 'error')
     } finally {
       setIsChangingPassword(false)
     }
@@ -74,27 +79,18 @@ function UserDetail() {
 
   if (isLoading) {
     return (
-      <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--color-text-muted)' }}>Loading user…</div>
+      <div style={{ padding: '48px 0', textAlign: 'center' }}>
+        <LoadingSpinner size="lg" label="Loading user…" />
+      </div>
     )
   }
 
   if (error || !user) {
     return (
-      <div>
-        <div
-          role="alert"
-          style={{
-            padding: '16px',
-            background: 'var(--color-danger)',
-            color: 'white',
-            borderRadius: 8,
-            marginBottom: 24,
-          }}
-        >
-          {error || 'User not found'}
-        </div>
-        <Button onClick={() => navigate('/app/users', { replace: true })}>Back to users</Button>
-      </div>
+      <ErrorState
+        message={error || 'User not found'}
+        onRetry={loadUser}
+      />
     )
   }
 

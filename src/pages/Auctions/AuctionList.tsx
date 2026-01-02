@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
+import LoadingSpinner from '@/components/ui/LoadingSpinner'
+import EmptyState from '@/components/ui/EmptyState'
+import ErrorState from '@/components/ui/ErrorState'
 import { getAuctionsByGroup, getAuctionsByWinner } from '@/services/auctionService'
 import { getAllChitGroups } from '@/services/chitGroupService'
 import { getAllUsers } from '@/services/userService'
+import { useToast } from '@/components/ui/ToastContainer'
 import type { AuctionDTO } from '@/types/auction'
 import type { ChitGroupDTO } from '@/types/chitGroup'
 import type { UserDTO } from '@/types/user'
@@ -11,6 +15,7 @@ import type { ApiError } from '@/lib/apiError'
 import { formatCurrency, formatDate } from '@/utils/format'
 
 function AuctionList() {
+  const { showToast } = useToast()
   const [auctions, setAuctions] = useState<AuctionDTO[]>([])
   const [groups, setGroups] = useState<ChitGroupDTO[]>([])
   const [users, setUsers] = useState<UserDTO[]>([])
@@ -20,6 +25,27 @@ function AuctionList() {
   const [selectedGroupId, setSelectedGroupId] = useState<number | ''>('')
   const [selectedUserId, setSelectedUserId] = useState<number | ''>('')
   const [deletingId, setDeletingId] = useState<number | null>(null)
+
+  async function loadAuctions() {
+    setIsLoading(true)
+    setError(null)
+    try {
+      if (filterType === 'group' && selectedGroupId) {
+        const data = await getAuctionsByGroup(Number(selectedGroupId))
+        setAuctions(data)
+      } else if (filterType === 'winner' && selectedUserId) {
+        const data = await getAuctionsByWinner(Number(selectedUserId))
+        setAuctions(data)
+      } else {
+        setAuctions([])
+      }
+    } catch (e) {
+      const apiError = e as ApiError
+      setError(apiError.message)
+    } finally {
+      setIsLoading(false)
+    }
+  }
 
   useEffect(() => {
     loadGroups()
@@ -49,27 +75,6 @@ function AuctionList() {
     }
   }
 
-  async function loadAuctions() {
-    setIsLoading(true)
-    setError(null)
-    try {
-      if (filterType === 'group' && selectedGroupId) {
-        const data = await getAuctionsByGroup(Number(selectedGroupId))
-        setAuctions(data)
-      } else if (filterType === 'winner' && selectedUserId) {
-        const data = await getAuctionsByWinner(Number(selectedUserId))
-        setAuctions(data)
-      } else {
-        setAuctions([])
-      }
-    } catch (e) {
-      const apiError = e as ApiError
-      setError(apiError.message)
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
   async function handleDelete(auctionId: number) {
     if (!confirm('Are you sure you want to delete this auction? This action cannot be undone.')) {
       return
@@ -79,10 +84,11 @@ function AuctionList() {
     try {
       const { deleteAuction } = await import('@/services/auctionService')
       await deleteAuction(auctionId)
+      showToast('Auction deleted successfully', 'success')
       await loadAuctions()
     } catch (e) {
       const apiError = e as ApiError
-      alert(`Failed to delete auction: ${apiError.message}`)
+      showToast(`Failed to delete auction: ${apiError.message}`, 'error')
     } finally {
       setDeletingId(null)
     }
@@ -188,35 +194,27 @@ function AuctionList() {
       </Card>
 
       {isLoading && (
-        <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--color-text-muted)' }}>
-          Loading auctions…
+        <div style={{ padding: '48px 0', textAlign: 'center' }}>
+          <LoadingSpinner size="lg" label="Loading auctions…" />
         </div>
       )}
 
-      {error && (
-        <div
-          role="alert"
-          style={{
-            padding: '16px',
-            background: 'var(--color-danger)',
-            color: 'white',
-            borderRadius: 8,
-            marginBottom: 24,
-          }}
-        >
-          {error}
-        </div>
+      {error && !isLoading && (
+        <ErrorState message={error} onRetry={loadAuctions} />
       )}
 
       {!isLoading && !error && filterType === 'all' && (
         <Card>
-          <p style={{ margin: 0, color: 'var(--color-text-muted)' }}>Please select a filter to view auctions.</p>
+          <EmptyState message="Please select a filter above to view auctions." />
         </Card>
       )}
 
       {!isLoading && !error && filterType !== 'all' && auctions.length === 0 && (
         <Card>
-          <p style={{ margin: 0, color: 'var(--color-text-muted)' }}>No auctions found.</p>
+          <EmptyState
+            title="No auctions found"
+            message="No auction records match your selected filter."
+          />
         </Card>
       )}
 

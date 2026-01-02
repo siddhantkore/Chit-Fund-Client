@@ -4,6 +4,7 @@ import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import { createPayment } from '@/services/paymentService'
+import { useToast } from '@/components/ui/ToastContainer'
 import { getAllChitGroups } from '@/services/chitGroupService'
 import { getGroupMembers } from '@/services/membershipService'
 import type { CreatePaymentDTO } from '@/types/payment'
@@ -15,6 +16,7 @@ const paymentModes = ['CASH', 'BANK_TRANSFER', 'UPI', 'CHEQUE', 'OTHER']
 
 function PaymentForm() {
   const navigate = useNavigate()
+  const { showToast } = useToast()
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [groups, setGroups] = useState<ChitGroupDTO[]>([])
@@ -87,10 +89,12 @@ function PaymentForm() {
     setError(null)
     try {
       await createPayment(payload)
+      showToast('Payment recorded successfully', 'success')
       navigate('/app/payments', { replace: true })
     } catch (e) {
       const apiError = e as ApiError
       setError(apiError.message)
+      showToast(apiError.message, 'error')
     } finally {
       setIsLoading(false)
     }

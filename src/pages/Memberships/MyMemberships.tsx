@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import Card from '@/components/ui/Card'
+import LoadingSpinner from '@/components/ui/LoadingSpinner'
+import EmptyState from '@/components/ui/EmptyState'
+import ErrorState from '@/components/ui/ErrorState'
 import { getUserMemberships } from '@/services/membershipService'
 import { useAuth } from '@/hooks/useAuth'
 import type { MembershipDTO } from '@/types/membership'
@@ -44,31 +47,21 @@ function MyMemberships() {
       </div>
 
       {isLoading && (
-        <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--color-text-muted)' }}>
-          Loading memberships…
+        <div style={{ padding: '48px 0', textAlign: 'center' }}>
+          <LoadingSpinner size="lg" label="Loading memberships…" />
         </div>
       )}
 
-      {error && (
-        <div
-          role="alert"
-          style={{
-            padding: '16px',
-            background: 'var(--color-danger)',
-            color: 'white',
-            borderRadius: 8,
-            marginBottom: 24,
-          }}
-        >
-          {error}
-        </div>
+      {error && !isLoading && (
+        <ErrorState message={error} onRetry={loadMemberships} />
       )}
 
       {!isLoading && !error && memberships.length === 0 && (
         <Card>
-          <p style={{ margin: 0, color: 'var(--color-text-muted)' }}>
-            You are not a member of any chit groups yet.
-          </p>
+          <EmptyState
+            title="No memberships"
+            message="You are not a member of any chit groups yet. Contact an administrator to join a group."
+          />
         </Card>
       )}
 

@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
+import LoadingSpinner from '@/components/ui/LoadingSpinner'
+import ErrorState from '@/components/ui/ErrorState'
 import { getChitGroupById, updateChitGroupStatus } from '@/services/chitGroupService'
+import { useToast } from '@/components/ui/ToastContainer'
 import type { ChitGroupDTO, ChitGroupStatus } from '@/types/chitGroup'
 import type { ApiError } from '@/lib/apiError'
 import { formatCurrency, formatDate } from '@/utils/format'
@@ -12,17 +15,11 @@ const statusOptions: ChitGroupStatus[] = ['ACTIVE', 'PENDING', 'COMPLETED', 'INA
 function ChitGroupDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const { showToast } = useToast()
   const [group, setGroup] = useState<ChitGroupDTO | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false)
-
-  useEffect(() => {
-    if (id) {
-      loadGroup()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id])
 
   async function loadGroup() {
     if (!id) return
@@ -39,6 +36,13 @@ function ChitGroupDetail() {
     }
   }
 
+  useEffect(() => {
+    if (id) {
+      loadGroup()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id])
+
   async function handleStatusChange(newStatus: ChitGroupStatus) {
     if (!group) return
 
@@ -47,9 +51,11 @@ function ChitGroupDetail() {
     try {
       const updated = await updateChitGroupStatus(group.id, newStatus)
       setGroup(updated)
+      showToast('Group status updated successfully', 'success')
     } catch (e) {
       const apiError = e as ApiError
       setError(apiError.message)
+      showToast(apiError.message, 'error')
     } finally {
       setIsUpdatingStatus(false)
     }
@@ -57,27 +63,18 @@ function ChitGroupDetail() {
 
   if (isLoading) {
     return (
-      <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--color-text-muted)' }}>Loading group…</div>
+      <div style={{ padding: '48px 0', textAlign: 'center' }}>
+        <LoadingSpinner size="lg" label="Loading group…" />
+      </div>
     )
   }
 
   if (error || !group) {
     return (
-      <div>
-        <div
-          role="alert"
-          style={{
-            padding: '16px',
-            background: 'var(--color-danger)',
-            color: 'white',
-            borderRadius: 8,
-            marginBottom: 24,
-          }}
-        >
-          {error || 'Chit group not found'}
-        </div>
-        <Button onClick={() => navigate('/app/chit-groups', { replace: true })}>Back to groups</Button>
-      </div>
+      <ErrorState
+        message={error || 'Chit group not found'}
+        onRetry={loadGroup}
+      />
     )
   }
 

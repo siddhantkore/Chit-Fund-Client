@@ -1,0 +1,69 @@
+/* Responsive design utilities */
+
+/* Mobile-first approach */
+@media (max-width: 768px) {
+  /* Stack layout on mobile */
+  .home-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Adjust spacing on mobile */
+  .stack > * + * {
+    margin-top: var(--gap-md);
+  }
+
+  /* Full-width buttons on mobile */
+  .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Adjust card padding on mobile */
+  .card {
+    padding: var(--gap-md);
+  }
+
+  /* Better touch targets on mobile */
+  button,
+  a,
+  select,
+  input[type='checkbox'],
+  input[type='radio'] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Hide less critical info on mobile */
+  .hide-mobile {
+    display: none !important;
+  }
+}
+
+/* Tablet adjustments */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .home-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Desktop enhancements */
+@media (min-width: 1025px) {
+  /* Increase max-width for better readability */
+  .container {
+    max-width: 1200px;
+  }
+}
+
+/* Print styles */
+@media print {
+  .hide-print {
+    display: none !important;
+  }
+
+  a[href]::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.8em;
+    color: #666;
+  }
+}
+

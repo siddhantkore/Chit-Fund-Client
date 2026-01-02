@@ -4,6 +4,7 @@ import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import { createAuction } from '@/services/auctionService'
+import { useToast } from '@/components/ui/ToastContainer'
 import { getAllChitGroups } from '@/services/chitGroupService'
 import { getGroupMembers } from '@/services/membershipService'
 import type { CreateAuctionDTO } from '@/types/auction'
@@ -13,6 +14,7 @@ import type { ApiError } from '@/lib/apiError'
 
 function AuctionForm() {
   const navigate = useNavigate()
+  const { showToast } = useToast()
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [groups, setGroups] = useState<ChitGroupDTO[]>([])
@@ -86,10 +88,12 @@ function AuctionForm() {
     setError(null)
     try {
       await createAuction(payload)
+      showToast('Auction created successfully', 'success')
       navigate('/app/auctions', { replace: true })
     } catch (e) {
       const apiError = e as ApiError
       setError(apiError.message)
+      showToast(apiError.message, 'error')
     } finally {
       setIsLoading(false)
     }
