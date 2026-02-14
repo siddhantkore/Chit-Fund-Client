@@ -17,6 +17,7 @@ export type MemberLoanResponseDTO = {
 }
 
 export type MemberLoanSummaryDTO = {
+  userId: any
   loanId: number
   chitGroupId: number
   chitGroupName: string

@@ -40,7 +40,14 @@ function PaymentList() {
   async function loadGroups() {
     try {
       const data = await getAllChitGroups()
-      setGroups(data)
+      // Guard against unexpected responses (e.g., object instead of array)
+      if (Array.isArray(data)) {
+        setGroups(data)
+      } else if (data && Array.isArray((data as any).groups)) {
+        setGroups((data as any).groups)
+      } else {
+        setGroups([])
+      }
     } catch {
       // Silently fail
     }

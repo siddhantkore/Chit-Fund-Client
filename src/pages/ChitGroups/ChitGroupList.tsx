@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
@@ -19,6 +20,7 @@ import { formatCurrency, formatDate } from '@/utils/format'
 const statusOptions: ChitGroupStatus[] = ['ACTIVE', 'PENDING', 'COMPLETED', 'INACTIVE']
 
 function ChitGroupList() {
+  const navigate = useNavigate()
   const { showToast } = useToast()
   const [groups, setGroups] = useState<ChitGroupDTO[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -42,7 +44,13 @@ function ChitGroupList() {
       } else {
         data = await getAllChitGroups()
       }
-      setGroups(data)
+      if(Array.isArray(data)) {
+        setGroups(data)
+      } else if (data && Array.isArray((data as any).groups)) {
+        setGroups((data as any).groups)
+      } else {
+        setGroups([])
+      }
     } catch (e) {
       const apiError = e as ApiError
       setError(apiError.message)
@@ -101,9 +109,9 @@ function ChitGroupList() {
           <h1 style={{ margin: 0, marginBottom: 8 }}>Chit Groups</h1>
           <p style={{ margin: 0, color: 'var(--color-text-muted)' }}>Manage all chit groups in the system.</p>
         </div>
-        <Button as="a" href="/app/chit-groups/new">
-          Create group
-        </Button>
+        <Link to="/app/chit-groups/new" style={{ textDecoration: 'none' }}>
+          <Button>Create group</Button>
+        </Link>
       </div>
 
       <Card style={{ marginBottom: 24 }}>
@@ -170,7 +178,7 @@ function ChitGroupList() {
                 ? {
                     label: 'Create group',
                     onClick: () => {
-                      window.location.href = '/app/chit-groups/new'
+                      navigate('/app/chit-groups/new')
                     },
                   }
                 : undefined

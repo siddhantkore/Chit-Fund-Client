@@ -29,7 +29,13 @@ function LoanList() {
     setError(null)
     try {
       const data = await getAllLoansByUser(user.id)
-      setLoans(data)
+      if(Array.isArray(data)) {
+        setLoans(data)
+      } else if (data && Array.isArray((data as any).loans)) {
+        setLoans((data as any).loans)
+      } else {
+        setLoans([])
+      }
     } catch (e) {
       const apiError = e as ApiError
       setError(apiError.message)

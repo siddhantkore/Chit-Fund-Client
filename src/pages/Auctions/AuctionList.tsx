@@ -30,12 +30,22 @@ function AuctionList() {
     setIsLoading(true)
     setError(null)
     try {
+      let data: AuctionDTO[] | undefined
       if (filterType === 'group' && selectedGroupId) {
-        const data = await getAuctionsByGroup(Number(selectedGroupId))
-        setAuctions(data)
+        data = await getAuctionsByGroup(Number(selectedGroupId))
+        // setAuctions(data)
       } else if (filterType === 'winner' && selectedUserId) {
-        const data = await getAuctionsByWinner(Number(selectedUserId))
+        data = await getAuctionsByWinner(Number(selectedUserId))
+        // setAuctions(data)
+      } else {
+        setAuctions([])
+        return
+      }
+
+      if(Array.isArray(data)) {
         setAuctions(data)
+      } else if (data && Array.isArray((data as any).auctions)) {
+        setAuctions((data as any).auctions)
       } else {
         setAuctions([])
       }

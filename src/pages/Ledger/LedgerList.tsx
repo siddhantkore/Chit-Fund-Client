@@ -56,7 +56,13 @@ function LedgerList() {
       } else {
         data = []
       }
-      setEntries(data)
+      if(Array.isArray(data)) {
+        setEntries(data)
+      } else if (data && Array.isArray((data as any).entries)) {
+        setEntries((data as any).entries)
+      } else {
+        setEntries([])
+      }
     } catch (e) {
       const apiError = e as ApiError
       setError(apiError.message)

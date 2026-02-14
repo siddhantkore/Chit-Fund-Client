@@ -21,7 +21,16 @@ function Home() {
     setError(null)
     try {
       const data = await getMemberGroupSummaries(user.id)
-      setSummaries(data)
+      // Guard against unexpected responses from the backend (e.g., null or object)
+      if (Array.isArray(data)) {
+        setSummaries(data)
+      } else if (data && Array.isArray((data as any).summaries)) {
+        // Some backends might wrap lists inside an object { summaries: [...] }
+        setSummaries((data as any).summaries)
+      } else {
+        // Fallback to empty list to avoid breaking the UI
+        setSummaries([])
+      }
     } catch (e) {
       const apiError = e as ApiError
       setError(apiError.message)
